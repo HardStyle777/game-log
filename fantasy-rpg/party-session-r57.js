@@ -20,10 +20,10 @@ export class PartySession {
  select(id,skill,target=null){const cmd=this.legal(id).find(c=>c.skill===skill&&(target?c.target?.mode==='actor'&&c.target.id===target:c.target===null));if(!cmd)throw Error('選択できない行動');if(Object.hasOwn(this.state.inventory,skill)){const used=Object.entries(this.selected).filter(([k,c])=>k!==id&&c.skill===skill).length;if(used>=this.state.inventory[skill])throw Error('アイテムの残数が不足しています')}this.selected[id]=cmd;return cmd}
  get complete(){return !this.busy&&this.state.phase==='planning'&&this.active.length>0&&this.active.every(id=>this.selected[id])}
  submit(){if(!this.complete)throw Error('全員の行動を選択してください');const commands=this.active.map(id=>this.selected[id]);const next=this.battle.submit(this.state,commands);this.history.push(clone(commands));this.selected={};this.busy=true;this.install(next)}
- install(next){const {events,lost}=this.battle.eventsSince(next,this.seq);if(lost||events.length!==next.eventSeq-this.seq||events.some((e,i)=>e.seq!==this.seq+i+1))throw Error('event gap');this.state=next;this.pending=[];let t=this.clock,end=t,contact=t,owner=null,markIndex=0;const queue=(at,type,data)=>this.pending.push({at,type,data});
+ install(next){const {events,lost}=this.battle.eventsSince(next,this.seq);if(lost||events.length!==next.eventSeq-this.seq||events.some((e,i)=>e.seq!==this.seq+i+1))throw Error('event gap');this.state=next;this.pending=[];let t=this.clock,end=t,contact=t,owner=null,markIndex=0,hitInterval=95;const queue=(at,type,data)=>this.pending.push({at,type,data});
   for(const e of events){
    if(e.type==='action'||e.type==='reaction'){
-    t=Math.max(t,end);owner=e.actor;markIndex=0;contact=t;
+    t=Math.max(t,end);owner=e.actor;markIndex=0;contact=t;hitInterval=95;
     const skill=next.catalog[e.skill];
     const kind=e.type==='action'?skill?.kind:['counter','followup','follow_up'].includes(e.kind)?'attack':null;
     const clip=kind==='attack'?'attack':kind==='guard'||kind==='cover'?'guard':kind&& !['wait','swap'].includes(kind)?'cast':null;
@@ -37,10 +37,11 @@ export class PartySession {
       if(mark===duration)mark=Math.floor(duration*.55);
      }
      const timing=e.type==='action'&&Object.hasOwn(this.skillMotions,e.skill)?this.skillMotions[e.skill]:null;
-     if(timing){duration=timing.duration;mark=timing.contact}
+     if(timing){duration=timing.duration;mark=timing.contact;hitInterval=timing.hitInterval??95}
      queue(t,'motion',{
       id:owner,clip,duration,contact:mark,
-      strikeCount:owner==='fia'&&e.skill==='double'?2:1,
+      strikeCount:timing?.hitInterval?skill.hits:owner==='fia'&&e.skill==='double'?2:1,
+      ...(timing?.hitInterval?{hitInterval}:{}),
       reach:skill?.reach??'melee',targets:e.targets??[],
       ...(timing?.projectile?{projectile:timing.projectile,launch:timing.launch}:{}),
       ...(this.characterClips[owner]&&e.type==='action'&&skill?.magical?{magic:true}:{}),
@@ -48,7 +49,7 @@ export class PartySession {
      end=t+duration;contact=t+mark;
     }
    }
-   if(e.type==='hit'){t=Math.max(t,contact+markIndex*95);markIndex++;queue(t,'impact',e);if(e.landed&&(e.hpDamage||e.shieldDamage)&&e.target!==owner){const d=e.target==='leon'?this.clips.hit.reduce((s,f)=>s+f.ms,0):330;queue(t,'motion',{id:e.target,clip:'hit',duration:d});end=Math.max(end,t+d)}else end=Math.max(end,t+330)}else if(['heal','barrier','revive','mp_restored'].includes(e.type)){t=Math.max(t,contact);if(['heal','mp_restored'].includes(e.type)&&e.effective>0){queue(t,'impact',e);end=Math.max(end,t+330)}}
+   if(e.type==='hit'){t=Math.max(t,contact+markIndex*hitInterval);markIndex++;queue(t,'impact',e);if(e.landed&&(e.hpDamage||e.shieldDamage)&&e.target!==owner){const d=e.target==='leon'?this.clips.hit.reduce((s,f)=>s+f.ms,0):330;queue(t,'motion',{id:e.target,clip:'hit',duration:d});end=Math.max(end,t+d)}else end=Math.max(end,t+330)}else if(['heal','barrier','revive','mp_restored'].includes(e.type)){t=Math.max(t,contact);if(['heal','mp_restored'].includes(e.type)&&e.effective>0){queue(t,'impact',e);end=Math.max(end,t+330)}}
    if(e.type==='revive'&&(['leon','fia'].includes(e.target)||this.characterClips[e.target]?.revive?.length)){const frames=e.target==='leon'?this.clips.revive:this.characterClips[e.target]?.revive;const duration=frames?.reduce((n,f)=>n+f.ms,0)??720;queue(t,'motion',{id:e.target,clip:'revive',duration});end=Math.max(end,t+duration)}
    if(e.type==='battle_end'&&e.outcome==='win'){t=Math.max(t,end);for(const id of next.front)if(next.actors[id]?.vitals.hp>0){const duration=id==='leon'?this.clips.victory.reduce((n,f)=>n+f.ms,0):900;queue(t,'motion',{id,clip:'victory',duration});end=Math.max(end,t+duration)}}
    if(e.type==='knockout'){t=Math.max(t,end);const d=e.target==='leon'?this.clips.knockout.reduce((s,f)=>s+f.ms,0):650;queue(t,'motion',{id:e.target,clip:'knockout',duration:d});end=t+d}queue(t,'event',e);
