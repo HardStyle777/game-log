@@ -2,7 +2,7 @@
 export function arrowPosition(motion,elapsed,origin,target) {
   if(!motion?.projectile||elapsed<motion.launch||elapsed>motion.contact)return null;
   const t=(elapsed-motion.launch)/(motion.contact-motion.launch);
-  const arc=motion.projectile==='aimed-arrow'?5:12;
+  const arc=motion.arcHeight??(motion.projectile==='aimed-arrow'?5:12);
   const dx=target.x-origin.x,dy=target.y-origin.y;
   return {
     x:origin.x+dx*t,y:origin.y+dy*t-4*arc*t*(1-t),
