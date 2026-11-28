@@ -2,7 +2,7 @@ name: Fantasy RPG R74 Elna and browser regression
 on:
   push:
     branches: [main, 'work/elna-r74']
-    paths: ['fantasy-rpg/*r74*', 'fantasy-rpg/assets/r74/**', 'fantasy-rpg/battle-visuals-r38.js', 'fantasy-rpg/party-session-r57.js', '.github/workflows/fantasy-rpg-r74.yml']
+    paths: ['fantasy-rpg/test-canvas-frames.mjs', 'fantasy-rpg/*r74*', 'fantasy-rpg/assets/r74/**', 'fantasy-rpg/battle-visuals-r38.js', 'fantasy-rpg/party-session-r57.js', '.github/workflows/fantasy-rpg-r74.yml']
   workflow_dispatch:
 permissions:
   contents: read

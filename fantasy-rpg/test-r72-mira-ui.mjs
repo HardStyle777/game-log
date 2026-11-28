@@ -3,6 +3,7 @@ import {createServer} from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {createRequire} from 'node:module';
+import {observeCanvasFrames} from './test-canvas-frames.mjs';
 const require=createRequire(process.env.PLAYWRIGHT_REQUIRE_FROM||import.meta.url),{chromium}=require('playwright');
 const root=resolve('fantasy-rpg'),mime={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html','.json':'application/json','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml'};
 const server=createServer(async(req,res)=>{try{const path=resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(!path.startsWith(root+sep))throw Error('path');await stat(path);res.setHeader('Content-Type',mime[extname(path)]||'application/octet-stream');res.end(await readFile(path))}catch{res.statusCode=404;res.end('not found')}});
@@ -33,8 +34,8 @@ try {
  for(let i=0;i<3;i++){await page.locator('#gearNext').click();rising.add(await sample('#gearBattle'));}
  ok(rising.size===4,'down, kneel, rise, stand in the preview');
  await page.locator('#gearExploreMode').selectOption('run');await page.locator('#gearExploreDir').selectOption('2');
- const running=new Set();for(let i=0;i<9;i++){running.add(await sample('#gearPreview'));await page.waitForTimeout(90);}
- ok(running.size>=3,'three frames in the rear running loop');
+ const running=await observeCanvasFrames(page.locator('#gearPreview'),3);
+ ok(running>=3,'three frames in the rear running loop');
  await page.locator('#gearApply').click();ok(await saved(),'all six settings applied');
  await page.locator('#rosterOpen').click();
  await page.locator('#rosterChoice').selectOption('mira');

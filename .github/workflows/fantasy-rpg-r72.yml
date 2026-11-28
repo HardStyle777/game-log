@@ -2,7 +2,7 @@ name: Fantasy RPG R72 Mira and browser regression
 on:
   push:
     branches: [main, 'work/mira-r72']
-    paths: ['fantasy-rpg/*r72*', 'fantasy-rpg/assets/r72/**', 'fantasy-rpg/battle-visuals-r38.js', 'fantasy-rpg/party-session-r57.js', '.github/workflows/fantasy-rpg-r72.yml']
+    paths: ['fantasy-rpg/test-canvas-frames.mjs', 'fantasy-rpg/*r72*', 'fantasy-rpg/assets/r72/**', 'fantasy-rpg/battle-visuals-r38.js', 'fantasy-rpg/party-session-r57.js', '.github/workflows/fantasy-rpg-r72.yml']
   workflow_dispatch:
 permissions:
   contents: read
