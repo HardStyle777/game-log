@@ -1,8 +1,8 @@
 import {motionScale} from './party-motion.js?v=26';
 
 // R15: pure presentation helpers. Never modify combat state.
-export const actionNames={basic:'通常攻撃',guard:'防御',potion:'回復薬',blade:'踏み込み斬り',double:'連撃',heavy:'強撃',spell:'魔法',claw:'爪撃',wait:'待機'};
-export const shortActionNames={basic:'攻撃',guard:'防御',potion:'回復薬',blade:'特技',double:'連撃',heavy:'特技',spell:'魔法',wait:'待機'};
+export const actionNames={basic:'通常攻撃',guard:'防御',potion:'回復薬',blade:'踏み込み斬り',double:'連撃',heavy:'強撃',spell:'魔法',prayer_heal:'癒しの祈り',claw:'爪撃',wait:'待機'};
+export const shortActionNames={basic:'攻撃',guard:'防御',potion:'回復薬',blade:'特技',double:'連撃',heavy:'特技',spell:'魔法',prayer_heal:'癒しの祈り',wait:'待機'};
 export function activeMotion(v,id){const m=v.motion[id];if(!m||m.duration<=0||v.clock<m.start||v.clock-m.start>=m.duration)return null;return {...m,progress:(v.clock-m.start)/m.duration}}
 export function enemyOpacity(v,id){if(v.vitals[id].hp>0)return 1;const m=activeMotion(v,id);if(!m)return 0;return m.clip==='knockout'?Math.max(0,1-m.progress):1}
 export function impactLabel(hit){
@@ -30,7 +30,8 @@ export const profiles=Object.freeze({
  leon:{left:106,right:76,above:144,idleLeft:101,idleRight:69,idleAbove:143,h:69},
  fia:{left:116,right:114,above:165,below:14,idleLeft:94,idleRight:95,idleAbove:145,idleBelow:3,h:67},
  glen:{left:117,right:74,above:141,idleLeft:94,idleRight:69,idleAbove:140,h:65},
- lucia:{left:108,right:74,above:149,idleLeft:97,idleRight:39,idleAbove:149,h:69}
+ lucia:{left:108,right:74,above:149,idleLeft:97,idleRight:39,idleAbove:149,h:69},
+ cecilia:{left:108,right:80,above:157,idleLeft:29,idleRight:32,idleAbove:154,h:71}
 });
 export const partyFormation=Object.freeze(Object.fromEntries(['leon','fia','glen','lucia'].map((id,i)=>[id,Object.freeze({x:390+i*13,y:148+i*77,h:profiles[id].h})])));
 export function visibleBounds(id,p,idle=false){
@@ -52,8 +53,8 @@ export function travel(m){
  if(t<=leave)return 1;
  return 1-ease((t-leave)/Math.max(1,m.duration-leave));
 }
-export function actorPosition(v,id,box){
- const p=partyFormation[id],m=activeMotion(v,id);let {x,y,h}=p;
+export function actorPosition(v,id,box,formation=partyFormation){
+ const p=formation[id],m=activeMotion(v,id);let {x,y,h}=p;
  if(m?.clip==='attack'||m?.clip==='cast'){
   const ranged=m.reach==='ranged'||m.clip==='cast',tx=ranged?Math.max(290,x-48):box.x+box.w+(id==='fia'?13:25),ty=ranged?y:Math.min(346,box.y+box.h+5);
   const f=travel(m);x+=(tx-x)*f;y+=(ty-y)*f;
