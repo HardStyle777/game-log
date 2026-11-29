@@ -42,6 +42,7 @@ export class PartySession {
       id:owner,clip,duration,contact:mark,
       strikeCount:timing?.hitInterval?skill.hits:owner==='fia'&&e.skill==='double'?2:1,
       ...(timing?.hitInterval?{hitInterval}:{}),
+      ...(timing?.pose?{pose:timing.pose}:{}),
       reach:skill?.reach??'melee',targets:e.targets??[],
       ...(timing?.projectile?{projectile:timing.projectile,launch:timing.launch}:{}),
       ...(this.characterClips[owner]&&e.type==='action'&&skill?.magical?{magic:true}:{}),

@@ -1,8 +1,8 @@
 import {motionScale} from './party-motion.js?v=26';
 
 // R15: pure presentation helpers. Never modify combat state.
-export const actionNames={basic:'通常攻撃',guard:'防御',potion:'回復薬',blade:'踏み込み斬り',double:'連撃',heavy:'強撃',spell:'魔法',prayer_heal:'癒しの祈り',bow_shot:'射撃',aimed_shot:'狙い撃ち',one_two:'双拳連打',quick_vial:'小瓶投げ',trial_vial:'調合フラスコ',seal_slash:'封紋一閃',spirit_ward:'精霊の障壁',claw:'爪撃',wait:'待機'};
-export const shortActionNames={basic:'攻撃',guard:'防御',potion:'回復薬',blade:'特技',double:'連撃',heavy:'特技',spell:'魔法',prayer_heal:'癒しの祈り',bow_shot:'射撃',aimed_shot:'狙い撃ち',one_two:'双拳連打',quick_vial:'小瓶投げ',trial_vial:'調合フラスコ',seal_slash:'封紋一閃',spirit_ward:'精霊の障壁',wait:'待機'};
+export const actionNames={basic:'通常攻撃',guard:'防御',potion:'回復薬',blade:'踏み込み斬り',double:'連撃',heavy:'強撃',spell:'魔法',prayer_heal:'癒しの祈り',bow_shot:'射撃',aimed_shot:'狙い撃ち',one_two:'双拳連打',quick_vial:'小瓶投げ',trial_vial:'調合フラスコ',seal_slash:'封紋一閃',spirit_ward:'精霊の障壁',spear_thrust:'槍突き',sand_pierce:'砂穿ち',claw:'爪撃',wait:'待機'};
+export const shortActionNames={basic:'攻撃',guard:'防御',potion:'回復薬',blade:'特技',double:'連撃',heavy:'特技',spell:'魔法',prayer_heal:'癒しの祈り',bow_shot:'射撃',aimed_shot:'狙い撃ち',one_two:'双拳連打',quick_vial:'小瓶投げ',trial_vial:'調合フラスコ',seal_slash:'封紋一閃',spirit_ward:'精霊の障壁',spear_thrust:'槍突き',sand_pierce:'砂穿ち',wait:'待機'};
 export function activeMotion(v,id){const m=v.motion[id];if(!m||m.duration<=0||v.clock<m.start||v.clock-m.start>=m.duration)return null;return {...m,progress:(v.clock-m.start)/m.duration}}
 export function enemyOpacity(v,id){if(v.vitals[id].hp>0)return 1;const m=activeMotion(v,id);if(!m)return 0;return m.clip==='knockout'?Math.max(0,1-m.progress):1}
 export function impactLabel(hit){
@@ -37,7 +37,8 @@ export const profiles=Object.freeze({
  gald:{left:106,right:80,above:164,idleLeft:65,idleRight:65,idleAbove:146,h:70},
  mira:{left:103,right:85,above:163,idleLeft:47,idleRight:50,idleAbove:150,h:66},
  shion:{left:118,right:88,above:164,idleLeft:58,idleRight:55,idleAbove:153,h:70},
- elna:{left:106,right:85,above:166,idleLeft:43,idleRight:56,idleAbove:156,h:68}
+ elna:{left:106,right:85,above:166,idleLeft:43,idleRight:56,idleAbove:156,h:68},
+ lloyd:{left:125,right:111,above:183,below:4,idleLeft:78,idleRight:55,idleAbove:164,h:77}
 });
 export const partyFormation=Object.freeze(Object.fromEntries(['leon','fia','glen','lucia'].map((id,i)=>[id,Object.freeze({x:390+i*13,y:148+i*77,h:profiles[id].h})])));
 export function visibleBounds(id,p,idle=false){
@@ -64,7 +65,7 @@ export function travel(m){
 export function actorPosition(v,id,box,formation=partyFormation){
  const p=formation[id],m=activeMotion(v,id);let {x,y,h}=p;
  if(!m?.projectile&&(m?.clip==='attack'||(m?.clip==='cast'&&id!=='elna'))){
-  const ranged=m.reach==='ranged'||m.clip==='cast',tx=ranged?Math.max(290,x-48):box.x+box.w+(id==='fia'?13:25),ty=ranged?y:Math.min(346,box.y+box.h+5);
+  const ranged=m.reach==='ranged'||m.clip==='cast',tx=ranged?Math.max(290,x-48):box.x+box.w+(id==='fia'?13:id==='lloyd'?(m.pose==='pierce'?56:43):25),ty=ranged?y:Math.min(346,box.y+box.h+5);
   const f=travel(m);x+=(tx-x)*f;y+=(ty-y)*f;
  }else if(m?.clip==='hit')x+=Math.sin(m.progress*12)*3*(1-m.progress);
  return safePosition(id,{x,y,h});

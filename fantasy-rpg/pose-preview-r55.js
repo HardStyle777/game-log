@@ -1,6 +1,6 @@
 // R55 shared equipped-atlas pose inspection. Same frame metadata as actual battle.
 import {victoryFrame} from './result-pose-r51.js?v=51';
-export const labels=Object.freeze({normal:'戦闘通常時',attack:'通常攻撃',windup:'予備動作',guard:'防御',cast:'詠唱',hit:'被弾',knockout:'戦闘不能動作',down:'戦闘不能',revive:'蘇生',victory:'勝利時',resolve:'闘志',awaken:'覚醒'});
+export const labels=Object.freeze({normal:'戦闘通常時',attack:'通常攻撃',pierce:'砂穿ち',windup:'予備動作',guard:'防御',cast:'詠唱',hit:'被弾',knockout:'戦闘不能動作',down:'戦闘不能',revive:'蘇生',victory:'勝利時',resolve:'闘志',awaken:'覚醒'});
 const key=mode=>mode==='normal'?'idle':mode;
 export function availableModes(actor){
  if(!actor?.clips?.idle?.length)throw Error('idle clip missing');
